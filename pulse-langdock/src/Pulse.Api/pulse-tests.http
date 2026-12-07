@@ -1,0 +1,64 @@
+@baseUrl = http://localhost:5176
+
+### 1. Check health & confirm Mock mode
+GET {{baseUrl}}/api/health
+
+### 2. Inspect initial seeded agents and empty board
+GET {{baseUrl}}/api/board
+
+### 3. Ingest German/English Travel Policy update (triggers High severity drift)
+POST {{baseUrl}}/api/ingest
+Content-Type: application/json
+
+{
+  "title": "Q4 Reisekostenrichtlinie (Travel Policy Update)",
+  "sourceType": 1,
+  "topic": "travel",
+  "accessLevel": "internal",
+  "content": "Aktualisierung Q4: Ab sofort wird das Hotel-Limit auf EUR 120 pro Nacht in europäischen Städten herabgesetzt."
+}
+
+### 4. Re-send exact same policy update (verifies System 1 SHA-256 deduplication = 0 tokens)
+POST {{baseUrl}}/api/ingest
+Content-Type: application/json
+
+{
+  "title": "Q4 Reisekostenrichtlinie (Travel Policy Update)",
+  "sourceType": 1,
+  "topic": "travel",
+  "accessLevel": "internal",
+  "content": "Aktualisierung Q4: Ab sofort wird das Hotel-Limit auf EUR 120 pro Nacht in europäischen Städten herabgesetzt."
+}
+
+### 5. Ingest Restricted Meeting Transcript on SLA (triggers Critical permission blind-spot + drift)
+POST {{baseUrl}}/api/ingest
+Content-Type: application/json
+
+{
+  "title": "Legal & Product Sync - Enterprise SLA Revision",
+  "sourceType": 2,
+  "topic": "sla",
+  "accessLevel": "restricted",
+  "content": "Decision: Effective next month, standard Enterprise SLA is revised to 99.9% monthly uptime and a 4-hour P1 response window."
+}
+
+### 6. Ingest unrelated Engineering update (verifies System 1 topic filter skips LLM = 0 tokens)
+POST {{baseUrl}}/api/ingest
+Content-Type: application/json
+
+{
+  "title": "Frontend Build Pipeline Note",
+  "sourceType": 2,
+  "topic": "devops",
+  "accessLevel": "internal",
+  "content": "Switched CI runners to Ubuntu 24.04."
+}
+
+### 7. View Living Truth Board (conflicts, quote receipts, token savings, audit logs)
+GET {{baseUrl}}/api/board
+
+### 8. Approve a conflict patch (paste an id from step 7)
+POST {{baseUrl}}/api/conflicts/00000000-0000-0000-0000-000000000000/approve
+
+### 9. Reset demo state for a clean run
+POST {{baseUrl}}/api/reset
