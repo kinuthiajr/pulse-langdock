@@ -36,3 +36,4 @@ Runs out of the box in offline deterministic mode (`UseMockGateway: true`) with 
 ### 1. Start the .NET API
 ```bash
 dotnet run --project Pulse.Api
+bun run dev 
